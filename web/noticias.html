@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jarvis · Notícias</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <style>
+    :root { --ciano: #7fd8ff; --texto: #e8f1f8; --texto-2: #a9bccb; --texto-3: #7d91a3; --linha: rgba(170, 210, 240, .12); --fundo: #060b11; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 30% 0%, #0f2232 0%, var(--fundo) 60%) fixed; color: var(--texto);
+      font-family: "Inter", -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 16px; padding: 20px 32px; flex-wrap: wrap;
+      background: rgba(6, 11, 17, .8); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--linha); }
+    .anel { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--ciano); box-shadow: 0 0 12px rgba(127,216,255,.6); flex: none; }
+    h1 { font-size: 24px; font-weight: 600; margin: 0; }
+    #quando { color: var(--texto-3); font-size: 13.5px; }
+    .acoes { margin-left: auto; display: flex; gap: 10px; }
+    .btn { display: flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 12px; font-size: 14px; border: 1px solid rgba(175, 215, 245, .25); }
+    .btn:hover { border-color: var(--ciano); color: var(--ciano); }
+    .btn svg { width: 16px; height: 16px; }
+    .btn.girando svg { animation: gira 1s linear infinite; } .btn.girando { pointer-events: none; color: var(--ciano); }
+    @keyframes gira { to { transform: rotate(360deg); } }
+    .filtros { display: flex; gap: 8px; padding: 18px 32px 0; flex-wrap: wrap; }
+    .filtros button { padding: 7px 14px; border-radius: 20px; font-size: 13.5px; color: var(--texto-2); border: 1px solid var(--linha); }
+    .filtros button.sel { color: #fff; background: rgba(127,216,255,.18); border-color: rgba(127,216,255,.5); }
+    main { padding: 22px 32px 60px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; align-items: start; }
+    section h2 { font-size: 15px; font-weight: 600; color: var(--ciano); margin: 0 0 10px; letter-spacing: .2px; }
+    .n { display: block; padding: 14px 16px; margin-bottom: 10px; border-radius: 14px; background: linear-gradient(155deg, rgba(150, 195, 230, .10), rgba(12, 22, 33, .5));
+      border: 1px solid rgba(175, 215, 245, .12); transition: border-color .2s, transform .2s; }
+    .n:hover { border-color: rgba(127,216,255,.6); transform: translateY(-2px); }
+    .n small { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--texto-3); margin-bottom: 5px; }
+    .n small b { color: var(--texto-2); font-weight: 600; }
+    .n strong { display: block; font-size: 15px; font-weight: 500; line-height: 1.35; }
+    .n p { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--texto-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .vazio { grid-column: 1 / -1; text-align: center; color: var(--texto-3); padding: 80px 20px; }
+    .falhas { grid-column: 1 / -1; font-size: 12.5px; color: #f5c451; }
+    @media (max-width: 600px) { header, .filtros, main { padding-left: 16px; padding-right: 16px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="anel"></span>
+    <h1>Notícias</h1>
+    <span id="quando"></span>
+    <div class="acoes">
+      <button class="btn" id="atualizar" title="Buscar as notícias de agora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/></svg>Atualizar</button>
+      <a class="btn" href="/" title="Voltar ao Jarvis">Jarvis</a>
+    </div>
+  </header>
+  <nav class="filtros" id="filtros"></nav>
+  <main id="lista"></main>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let dados = { temas: {} }, filtro = 'Todos';
+    const quando = (iso) => { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return '';
+      return d.toDateString() === new Date().toDateString() ? d.toTimeString().slice(0, 5) : d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }); };
+    function pintar() {
+      const temas = Object.keys(dados.temas);
+      $('#filtros').innerHTML = ['Todos', ...temas].map((t) => `<button class="${t === filtro ? 'sel' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+      $('#quando').textContent = dados.atualizado ? `atualizado em ${new Date(dados.atualizado).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : 'nunca atualizado';
+      const mostrar = temas.filter((t) => filtro === 'Todos' || t === filtro);
+      $('#lista').innerHTML = mostrar.map((t) => `<section><h2>${esc(t)}</h2>${(dados.temas[t] || []).map((n) => `
+        <a class="n" href="${esc(n.url)}" target="_blank" rel="noopener"><small><b>${esc(n.fonte)}</b><span>${quando(n.data)}</span></small>
+        <strong>${esc(n.titulo)}</strong>${n.resumo ? `<p>${esc(n.resumo)}</p>` : ''}</a>`).join('') || '<p style="color:var(--texto-3)">Nada novo.</p>'}</section>`).join('')
+        + (dados.falhas?.length ? `<p class="falhas">Fontes que não responderam: ${esc(dados.falhas.join(', '))}</p>` : '')
+        || '<p class="vazio">Clique em <b>Atualizar</b> para buscar as notícias.</p>';
+    }
+    $('#filtros').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { filtro = b.dataset.t; pintar(); } });
+    $('#atualizar').addEventListener('click', async (e) => {
+      const b = e.currentTarget; b.classList.add('girando');
+      try { const r = await fetch('/api/noticias/atualizar', { method: 'POST' }); if (r.ok) dados = await r.json(); pintar(); }
+      finally { b.classList.remove('girando'); }
+    });
+    fetch('/api/noticias').then((r) => r.json()).then((d) => { dados = d; pintar(); }).catch(pintar);
+  </script>
+</body>
+</html>

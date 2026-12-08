@@ -1,0 +1,35 @@
+{
+  "_como_editar": "Cada tema tem uma lista de feeds RSS. Troque, tire ou acrescente { nome, url }. 'por_tema' é quantas notícias cada tema mostra.",
+  "por_tema": 8,
+  "temas": {
+    "Marketing de performance": [
+      { "nome": "Search Engine Journal", "url": "https://www.searchenginejournal.com/feed/" },
+      { "nome": "Meio & Mensagem", "url": "https://www.meioemensagem.com.br/feed" },
+      { "nome": "Social Media Today", "url": "https://www.socialmediatoday.com/feeds/news/" },
+      { "nome": "AdExchanger", "url": "https://www.adexchanger.com/feed/" }
+    ],
+    "IA": [
+      { "nome": "The Verge", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml" },
+      { "nome": "TechCrunch", "url": "https://techcrunch.com/category/artificial-intelligence/feed/" },
+      { "nome": "MIT Technology Review", "url": "https://www.technologyreview.com/feed/" },
+      { "nome": "OpenAI", "url": "https://openai.com/news/rss.xml" },
+      { "nome": "Google AI", "url": "https://blog.google/technology/ai/rss/" }
+    ],
+    "Growth": [
+      { "nome": "Lenny's Newsletter", "url": "https://www.lennysnewsletter.com/feed" },
+      { "nome": "Andrew Chen", "url": "https://andrewchen.substack.com/feed" },
+      { "nome": "Growth Unhinged", "url": "https://www.growthunhinged.com/feed" }
+    ],
+    "Tecnologia": [
+      { "nome": "TechCrunch", "url": "https://techcrunch.com/feed/" },
+      { "nome": "The Verge", "url": "https://www.theverge.com/rss/index.xml" },
+      { "nome": "Tecnoblog", "url": "https://tecnoblog.net/feed/" },
+      { "nome": "Canaltech", "url": "https://canaltech.com.br/rss/" }
+    ],
+    "Atualidades": [
+      { "nome": "g1", "url": "https://g1.globo.com/rss/g1/" },
+      { "nome": "Folha", "url": "https://feeds.folha.uol.com.br/emcimadahora/rss091.xml" },
+      { "nome": "BBC Brasil", "url": "https://feeds.bbci.co.uk/portuguese/rss.xml" }
+    ]
+  }
+}

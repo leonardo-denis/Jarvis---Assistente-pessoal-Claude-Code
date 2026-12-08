@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jarvis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <canvas id="stars" width="1536" height="864"></canvas>
+      <div class="grain"></div>
+
+      <!-- Cabeçalho -->
+      <header id="topo">
+        <div class="marca">
+          <span class="anel-logo"></span>
+          <span class="nome">Jarvis</span>
+        </div>
+        <span class="divisor"></span>
+        <div class="saudacao">
+          <strong id="saudacao">Boa tarde</strong>
+          <span id="data-topo"></span>
+        </div>
+        <label class="busca glass" title="Buscar">
+          <span class="ico" data-ico="search"></span>
+          <input id="busca" type="search" placeholder="Buscar arquivos, e-mails, pessoas..." autocomplete="off">
+        </label>
+        <div class="acoes-topo">
+          <button class="ico-btn" id="abrir-pasta" data-ico="folder" title="Abrir a pasta do Jarvis no Finder"></button>
+          <button class="ico-btn" data-ico="sun" title="Tema (em breve)"></button>
+          <button class="ico-btn" data-ico="gear" title="Configurações (em breve)"></button>
+          <button class="avatar glass" data-ico="user" title="Perfil (em breve)"></button>
+        </div>
+      </header>
+
+      <!-- Coluna da esquerda -->
+      <section id="card-email" class="card glass">
+        <div class="card-topo">
+          <span class="ico" data-ico="mail"></span>
+          <div class="titulo"><h2>E-mail<b class="badge" id="nao-lidos" hidden></b><small id="email-quando">nunca atualizado</small></h2><div class="seletor" id="sel-email" role="tablist">
+            <button data-c="todos" title="As duas contas">Todos</button><button data-c="outlook" title="Só o Outlook">Outlook</button><button data-c="gmail" title="Só o Gmail">Gmail</button>
+          </div></div>
+          <button class="atualizar" id="atualizar-email" data-ico="refresh" title="Atualizar e-mails"></button>
+          <a class="abrir glass" id="abrir-email" target="_blank" rel="noopener" title="Abrir o e-mail" data-ico="external"></a>
+        </div>
+        <ul class="lista" id="lista-email"></ul>
+      </section>
+
+      <section id="card-noticias" class="card glass">
+        <div class="card-topo">
+          <span class="ico" data-ico="news"></span>
+          <div class="titulo"><h2>Notícias<small id="noticias-quando">nunca atualizado</small></h2></div>
+          <button class="atualizar" id="atualizar-noticias" data-ico="refresh" title="Atualizar notícias"></button>
+          <a class="abrir glass" id="abrir-noticias" href="/noticias" target="_blank" rel="noopener" title="Ver a curadoria completa" data-ico="external"></a>
+        </div>
+        <ul class="lista" id="lista-noticias"></ul>
+      </section>
+
+      <section id="card-agenda" class="card glass">
+        <div class="card-topo">
+          <span class="ico" data-ico="calendar"></span>
+          <div class="titulo"><h2>Calendário<small id="agenda-quando">nunca atualizado</small></h2><div class="seletor" id="sel-agenda" role="tablist">
+            <button data-c="todos" title="As duas agendas">Todos</button><button data-c="outlook" title="Só o Outlook">Outlook</button><button data-c="google" title="Só o Google Agenda">Google</button>
+          </div></div>
+          <button class="atualizar" id="atualizar-agenda" data-ico="refresh" title="Atualizar agenda"></button>
+          <a class="abrir glass" id="abrir-agenda" target="_blank" rel="noopener" title="Abrir a agenda" data-ico="external"></a>
+        </div>
+        <p class="data-longa" id="data-longa"></p>
+        <ul class="lista" id="lista-agenda"></ul>
+      </section>
+
+      <!-- Centro: o núcleo -->
+      <section id="centro" class="card glass">
+        <svg id="linhas" viewBox="0 0 655 740" aria-hidden="true"></svg>
+        <svg id="anel-tras" class="anel" viewBox="0 0 655 740" aria-hidden="true"></svg>
+        <canvas id="nucleo" title="Jarvis"></canvas>
+        <svg id="anel-frente" class="anel" viewBox="0 0 655 740" aria-hidden="true"></svg>
+        <div id="topicos"></div>
+        <button id="legenda" class="legenda" title="Abrir as anotações"></button>
+        <span class="separador"></span>
+        <div id="links"></div>
+        <form id="form-link" class="glass" hidden>
+          <strong>Novo link</strong>
+          <input name="nome" placeholder="Nome (ex.: Behance)" required maxlength="20">
+          <input name="url" placeholder="Endereço (ex.: behance.net/voce)" required>
+          <div class="form-acoes">
+            <button type="button" class="btn-fantasma" id="cancelar-link">Cancelar</button>
+            <button type="submit" class="btn-ciano">Adicionar</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Chat -->
+      <section id="chat" class="card glass">
+        <div class="chat-topo">
+          <span class="anel-chat"></span>
+          <div class="chat-nome">
+            <h2>Jarvis</h2>
+            <span class="online" id="status-chat"><i></i>Online</span>
+          </div>
+          <select id="modelo" class="modelo" title="Modelo do Claude">
+            <option value="opus">Opus</option>
+            <option value="sonnet">Sonnet</option>
+            <option value="haiku">Haiku</option>
+          </select>
+          <button class="ico-btn" id="nova-conversa" data-ico="plus" title="Nova conversa"></button>
+          <button class="ico-btn" id="ver-conversas" data-ico="history" title="Conversas anteriores"></button>
+          <button class="ico-btn" id="salvar-resumo" data-ico="save" title="Salvar resumo desta conversa nas anotações"></button>
+        </div>
+        <div id="conversas" class="conversas glass" hidden>
+          <strong>Conversas</strong>
+          <ul id="lista-conversas"></ul>
+        </div>
+        <div id="mensagens"></div>
+        <form id="form-chat" class="entrada glass">
+          <input id="campo-chat" placeholder="Fale com o Jarvis..." autocomplete="off">
+          <button type="button" class="ico-btn" data-ico="mic" title="Voz (em breve)"></button>
+          <button type="submit" class="enviar" data-ico="send" title="Enviar"></button>
+        </form>
+      </section>
+
+      <!-- Card grande de anotações -->
+      <div id="notas" class="fundo-notas" hidden>
+        <div class="notas glass" role="dialog" aria-label="Anotações">
+          <div class="notas-topo">
+            <span class="ico grande" data-ico="notebook"></span>
+            <h2>Anotações</h2>
+            <button class="ico-btn finder" id="abrir-topico" data-ico="folder" title="Abrir este tópico no Finder"></button>
+            <label class="busca-notas glass">
+              <span class="ico" data-ico="search"></span>
+              <input id="busca-notas" type="search" placeholder="Buscar anotações..." autocomplete="off">
+            </label>
+            <button class="fechar glass" id="fechar-notas" data-ico="x" title="Fechar (Esc)"></button>
+          </div>
+          <div class="notas-corpo">
+            <div class="col col-topicos glass-in">
+              <ul id="notas-topicos"></ul>
+              <form id="form-topico" hidden>
+                <input id="nome-topico" placeholder="Nome do tópico" maxlength="18">
+              </form>
+              <button class="novo-topico" id="btn-novo-topico"><span data-ico="plus"></span>Novo tópico</button>
+            </div>
+            <div class="col col-lista glass-in">
+              <button class="btn-ciano largo" id="nova-nota"><span data-ico="plus"></span>Nova anotação</button>
+              <ul id="notas-lista"></ul>
+            </div>
+            <div class="col col-editor glass-in">
+              <div id="editor-vazio" class="vazio">Escolha uma anotação ou crie uma nova.</div>
+              <div id="editor" hidden>
+                <div class="ed-topo">
+                  <input id="ed-titulo" maxlength="80" placeholder="Título">
+                  <span class="ed-meta" id="ed-meta"></span>
+                </div>
+                <div class="ed-caixa">
+                  <div class="ed-barra">
+                    <button data-cmd="bold" data-ico="bold" title="Negrito"></button>
+                    <button data-cmd="insertOrderedList" data-ico="olist" title="Lista numerada"></button>
+                    <button data-cmd="insertUnorderedList" data-ico="ulist" title="Lista"></button>
+                    <button data-cmd="check" data-ico="check" title="Checklist"></button>
+                    <button data-cmd="createLink" data-ico="link" title="Link"></button>
+                  </div>
+                  <div id="ed-texto" contenteditable="true" spellcheck="false"></div>
+                  <span class="ed-status" id="ed-status"></span>
+                </div>
+                <div class="ed-rodape">
+                  <button class="btn-lixo glass" id="apagar-nota" data-ico="trash" title="Apagar anotação"></button>
+                  <button class="btn-ciano" id="salvar-nota">Salvar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="assets/icons.js"></script>
+  <script src="assets/md.js"></script>
+  <script src="assets/core.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

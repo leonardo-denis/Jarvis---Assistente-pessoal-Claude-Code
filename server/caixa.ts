@@ -4,6 +4,7 @@ import { query } from '@anthropic-ai/claude-agent-sdk';
 import { join } from 'node:path';
 import { DADOS, lerJson, gravarJson, agoraIso } from './base';
 import { opcoesBase, politica } from './cerebro';
+import { registrarGasto } from './painel';
 
 export type Email = { conta: 'outlook' | 'gmail'; de: string; assunto: string; data: string; lido: boolean; link: string };
 export type Evento = { conta: 'outlook' | 'google'; titulo: string; inicio: string; fim: string; diaInteiro: boolean; local: string; link: string };
@@ -72,6 +73,7 @@ async function perguntar(tipo: 'email' | 'agenda') {
     if (m.type === 'result') {
       if (m.subtype !== 'success') throw new Error(`a busca não terminou (${m.subtype})`);
       final = m.result || '';
+      registrarGasto(tipo, m.total_cost_usd);
     }
   }
   return extrairJson(final);

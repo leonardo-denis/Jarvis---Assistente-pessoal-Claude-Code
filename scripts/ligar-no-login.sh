@@ -1,6 +1,7 @@
 #!/bin/bash
 # Faz o servidor do Jarvis subir sozinho quando você entra no Mac (um agente do launchd).
 # Desligar: scripts/ligar-no-login.sh --desligar
+# Só escrever o arquivo (vale no próximo login, sem reiniciar agora): scripts/ligar-no-login.sh --so-arquivo
 set -euo pipefail
 cd "$(dirname "$0")/.."
 RAIZ="$(pwd)"
@@ -39,6 +40,8 @@ cat > "$PLIST" <<EOF
 </dict>
 </plist>
 EOF
+
+if [[ "${1:-}" == "--so-arquivo" ]]; then echo "Vale a partir do próximo login."; exit 0; fi
 
 launchctl bootout "gui/$(id -u)/$ROTULO" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"

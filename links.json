@@ -1,7 +1,22 @@
 [
-  { "nome": "Portfólio", "url": "https://github.com", "icone": "github" },
-  { "nome": "LinkedIn", "url": "https://www.linkedin.com", "icone": "linkedin" },
-  { "nome": "Drive", "url": "https://drive.google.com", "icone": "drive" },
-  { "nome": "Planilhas", "url": "https://sheets.google.com", "icone": "sheets" },
-  { "nome": "Notion", "url": "https://www.notion.so", "icone": "notion" }
+  {
+    "nome": "Portfólio",
+    "url": "https://github.com",
+    "icone": "github"
+  },
+  {
+    "nome": "LinkedIn",
+    "url": "https://www.linkedin.com",
+    "icone": "linkedin"
+  },
+  {
+    "nome": "Drive",
+    "url": "https://drive.google.com",
+    "icone": "drive"
+  },
+  {
+    "nome": "Planilhas",
+    "url": "https://sheets.google.com",
+    "icone": "sheets"
+  }
 ]

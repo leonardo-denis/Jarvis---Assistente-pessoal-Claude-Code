@@ -7,6 +7,7 @@ import { prepararGit } from './base';
 import * as Notas from './notas';
 import * as Noticias from './noticias';
 import * as Caixa from './caixa';
+import * as Painel from './painel';
 import { MODELOS, conversa, listarConversas, falasDe, responderAprovacao, pararConversa, encerrarTudo, type Modelo, type Evento } from './cerebro';
 
 Notas.prepararNotas();
@@ -71,6 +72,14 @@ async function api(req: Request, url: URL): Promise<Response> {
     if (p === '/api/agenda' && m === 'GET') return json(Caixa.lerAgenda());
     if (p === '/api/email/atualizar' && m === 'POST') return json(await Caixa.atualizar('email'));
     if (p === '/api/agenda/atualizar' && m === 'POST') return json(await Caixa.atualizar('agenda'));
+
+    /* configurações e uso do plano */
+    if (p === '/api/config' && m === 'GET') return json(Painel.verConfig());
+    if (p === '/api/config' && m === 'PUT') return json(Painel.mudarConfig(await corpo(req)));
+    if (p === '/api/config/inicio' && m === 'POST') { const b = await corpo(req); return json(await Painel.inicio(!!b.ligar)); }
+    if (p === '/api/reiniciar' && m === 'POST') { Painel.reiniciar(); return json({ ok: true }); }
+    if (p === '/api/log' && m === 'POST') { Painel.abrirLog(); return json({ ok: true }); }
+    if (p === '/api/uso' && m === 'GET') return json(await Painel.uso(url.searchParams.has('forcar')));
 
     /* chat */
     if (p === '/api/modelos') return json(MODELOS);

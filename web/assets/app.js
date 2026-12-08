@@ -343,7 +343,9 @@ $('#fechar-notas').addEventListener('click', fecharNotas);
 fundoNotas.addEventListener('pointerdown', (ev) => { if (ev.target === fundoNotas) fecharNotas(); });
 addEventListener('keydown', (ev) => {
   if (ev.key !== 'Escape') return;
+  if (fecharPaineis()) return;
   if (!$('#conversas').hidden) $('#conversas').hidden = true;
+  else if (stage.classList.contains('chat-grande') && fundoNotas.hidden) expandirChat(false);
   else if (!$('#form-link').hidden) $('#form-link').hidden = true;
   else fecharNotas();
 });
@@ -478,8 +480,8 @@ $('#busca').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') abrirN
 const msgs = $('#mensagens');
 const C = { id: pref('conversa', null), ocupado: false };
 const seletorModelo = $('#modelo');
-seletorModelo.value = pref('modelo', 'sonnet');
-seletorModelo.addEventListener('change', () => guardarPref('modelo', seletorModelo.value));
+let MODELO_PADRAO = 'sonnet';
+seletorModelo.value = MODELO_PADRAO;
 
 const rolar = () => { msgs.scrollTop = msgs.scrollHeight; };
 function bolhaBot(md, hora, extra = '') {
@@ -502,7 +504,7 @@ async function abrirConversa(id) {
     falas.forEach((f) => (f.quem === 'eu' ? bolhaEu(f.texto, quando(f.hora)) : bolhaBot(f.texto, quando(f.hora))));
   } catch { boasVindas(); }
 }
-function novaConversa() { if (C.ocupado) return; C.id = null; guardarPref('conversa', null); boasVindas(); $('#campo-chat').focus(); }
+function novaConversa() { if (C.ocupado) return; C.id = null; guardarPref('conversa', null); seletorModelo.value = MODELO_PADRAO; boasVindas(); $('#campo-chat').focus(); }
 $('#nova-conversa').addEventListener('click', novaConversa);
 
 /* lista de conversas anteriores */
@@ -519,6 +521,19 @@ $('#lista-conversas').addEventListener('click', (ev) => {
   C.id = b.dataset.id; guardarPref('conversa', C.id); $('#conversas').hidden = true; abrirConversa(C.id);
 });
 addEventListener('pointerdown', (ev) => { if (!ev.target.closest('#conversas, #ver-conversas')) $('#conversas').hidden = true; });
+
+/* expandir o chat: ele cresce por cima do núcleo; Esc ou o mesmo botão voltam */
+function expandirChat(sim = !stage.classList.contains('chat-grande')) {
+  stage.classList.toggle('chat-grande', sim);
+  const b = $('#expandir-chat');
+  b.title = sim ? 'Voltar ao tamanho normal (Esc)' : 'Expandir o chat';
+  b.innerHTML = ''; delete b.dataset.pintado; b.dataset.ico = sim ? 'collapse' : 'expand'; pintarIcones(b.parentElement);
+  guardarPref('chat.grande', sim);
+  setTimeout(rolar, 380);
+  $('#campo-chat').focus();
+}
+$('#expandir-chat').addEventListener('click', () => expandirChat());
+if (pref('chat.grande', false)) expandirChat(true);
 
 /* salvar resumo da conversa nas anotações */
 $('#salvar-resumo').addEventListener('click', () => {
@@ -606,14 +621,129 @@ msgs.addEventListener('click', (ev) => {
 });
 
 /* =====================================================================
+   PAINÉIS DO TOPO: configurações e uso do plano
+   ===================================================================== */
+function fecharPaineis() {
+  const abertos = $$('.painel:not([hidden])'); abertos.forEach((p) => (p.hidden = true)); return abertos.length > 0;
+}
+function alternarPainel(id, aoAbrir) {
+  const p = $(id), abrir = p.hidden;
+  fecharPaineis();
+  if (abrir) { p.hidden = false; pintarIcones(p); aoAbrir(); }
+}
+addEventListener('pointerdown', (ev) => { if (!ev.target.closest('.painel, #abrir-config, #abrir-uso')) fecharPaineis(); });
+$$('.fechar-p').forEach((b) => b.addEventListener('click', fecharPaineis));
+
+/* ---------- configurações ---------- */
+let CFG = null;
+async function carregarConfig() {
+  CFG = await api('config');
+  MODELO_PADRAO = CFG.modeloPadrao;
+  return CFG;
+}
+const hostDe = (u) => { try { return new URL(u).host.replace(/^www\./, ''); } catch { return u; } };
+function pintarConfig() {
+  $$('#cfg-modelo button').forEach((b) => b.classList.toggle('sel', b.dataset.m === CFG.modeloPadrao));
+  $('#cfg-inicio').checked = CFG.inicioAutomatico;
+  $('#cfg-por-tema').value = CFG.porTema;
+  $('#cfg-reiniciar').hidden = !CFG.sobLaunchd;
+  $('#cfg-temas').innerHTML = Object.entries(CFG.temas).map(([tema, lista]) => `
+    <div class="tema-cfg" data-tema="${esc(tema)}">
+      <header><b>${esc(tema)}</b><button class="mini-x" data-acao="tirar-tema" data-ico="trash" title="Tirar o tema ${esc(tema)}"></button></header>
+      <ul>${lista.map((f, i) => `<li><span title="${esc(f.url)}">${esc(f.nome)} <small>${esc(hostDe(f.url))}</small></span>
+        <button class="mini-x" data-acao="tirar-fonte" data-i="${i}" data-ico="x" title="Tirar ${esc(f.nome)}"></button></li>`).join('')}</ul>
+      <form class="linha-form"><input name="nome" placeholder="Nome" maxlength="40" required><input name="url" placeholder="Endereço do feed RSS" required><button class="btn-fantasma" title="Adicionar fonte">+</button></form>
+    </div>`).join('');
+  pintarIcones($('#painel-config'));
+}
+async function salvarConfig(mudanca) {
+  try { CFG = await api('config', { metodo: 'PUT', corpo: mudanca }); MODELO_PADRAO = CFG.modeloPadrao; pintarConfig(); }
+  catch (e) { aviso('Não salvou: ' + e.message); }
+}
+$('#abrir-config').addEventListener('click', () => alternarPainel('#painel-config', () => carregarConfig().then(pintarConfig).catch((e) => aviso(e.message))));
+$('#cfg-modelo').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  salvarConfig({ modeloPadrao: b.dataset.m }).then(() => { if (!C.id) seletorModelo.value = MODELO_PADRAO; });
+});
+$('#cfg-inicio').addEventListener('change', async (ev) => {
+  try {
+    CFG = await api('config/inicio', { metodo: 'POST', corpo: { ligar: ev.target.checked } }); pintarConfig();
+    aviso(CFG.inicioAutomatico ? 'O Jarvis vai abrir sozinho no próximo login.' : 'O Jarvis não vai mais abrir sozinho no login.');
+  } catch (e) { aviso(e.message); ev.target.checked = !ev.target.checked; }
+});
+$('#cfg-por-tema').addEventListener('change', (ev) => { const n = Math.round(+ev.target.value); if (n >= 3 && n <= 20) salvarConfig({ temas: CFG.temas, porTema: n }); });
+$('#cfg-temas').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button[data-acao]'); if (!b) return;
+  const tema = b.closest('.tema-cfg').dataset.tema, temas = structuredClone(CFG.temas);
+  if (b.dataset.acao === 'tirar-tema') { if (!confirm(`Tirar o tema “${tema}” e as fontes dele?`)) return; delete temas[tema]; }
+  else temas[tema].splice(+b.dataset.i, 1);
+  salvarConfig({ temas });
+});
+$('#cfg-temas').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const f = ev.target, tema = f.closest('.tema-cfg').dataset.tema, temas = structuredClone(CFG.temas);
+  temas[tema].push({ nome: f.nome.value.trim(), url: urlOk(f.url.value.trim()) });
+  salvarConfig({ temas });
+});
+$('#cfg-novo-tema').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  const nome = ev.target.tema.value.trim(); if (!nome || CFG.temas[nome]) return;
+  salvarConfig({ temas: { ...CFG.temas, [nome]: [] } }); ev.target.reset();
+});
+$('#cfg-reiniciar').addEventListener('click', async () => {
+  if (!confirm('Reiniciar o servidor do Jarvis? As conversas continuam de onde pararam.')) return;
+  try { await api('reiniciar', { metodo: 'POST' }); aviso('Reiniciando…'); setTimeout(() => location.reload(), 3500); } catch (e) { aviso(e.message); }
+});
+$('#cfg-log').addEventListener('click', () => api('log', { metodo: 'POST' }).catch((e) => aviso(e.message)));
+$('#cfg-pasta').addEventListener('click', () => api('abrir', { metodo: 'POST', corpo: { alvo: '' } }).catch((e) => aviso(e.message)));
+
+/* ---------- uso do plano ---------- */
+const PLANOS = { pro: 'Pro', max: 'Max', team: 'Team', enterprise: 'Enterprise' };
+const dolar = (v) => 'US$ ' + (v || 0).toFixed(v >= 1 ? 2 : 3).replace('.', ',');
+function reiniciaEm(iso) {
+  if (!iso) return '';
+  const ms = Date.parse(iso) - Date.now(); if (!(ms > 0)) return 'reinicia agora';
+  const h = Math.floor(ms / 36e5), m = Math.round((ms % 36e5) / 6e4);
+  if (h >= 24) return `reinicia ${new Date(iso).toLocaleDateString('pt-BR', { weekday: 'long' })} às ${hhmm(new Date(iso))}`;
+  return `reinicia em ${h ? h + ' h ' : ''}${m} min`;
+}
+function pintarUso(u) {
+  const nomes = { chat: 'Chat', email: 'Atualizar e-mails', agenda: 'Atualizar agenda' };
+  const linhasGasto = (bloco) => Object.entries(bloco.porTipo).map(([t, v]) => `<b>${nomes[t] || esc(t)}</b><span>${v.vezes}×</span><span>${dolar(v.custo)}</span>`).join('')
+    + `<b class="total">Total</b><span class="total"></span><span class="total">${dolar(bloco.total)}</span>`;
+  $('#uso-corpo').innerHTML = `
+    <section class="conta-uso">${u.conta.plano ? `<span class="plano">${esc(PLANOS[u.conta.plano] || u.conta.plano)}</span>` : ''}
+      <div><b>${esc(u.conta.email || 'Conta do Claude')}</b><small>${u.conta.origem === 'login do plano' ? '✓ usando o login do plano (sem chave de API)' : '⚠ usando chave de API'}</small></div></section>
+    <section><h4>Limites do plano</h4>${u.limites?.length ? u.limites.map((l) => {
+      const p = Math.max(0, Math.min(100, l.uso ?? 0));
+      return `<div class="barra-uso ${p >= 90 ? 'cheio' : p >= 70 ? 'alto' : ''}"><header><b>${esc(l.nome)}</b><span>${l.uso == null ? '—' : p.toFixed(p < 10 ? 1 : 0).replace('.', ',') + '%'}</span></header>
+        <div class="trilho"><i style="width:${p}%"></i></div><small>${reiniciaEm(l.reinicia)}</small></div>`;
+    }).join('') : `<p class="nota">${esc(u.erroLimites || 'Sem dados de limite agora.')}</p>`}
+      <p class="nota">São os mesmos limites do Claude Code e do claude.ai: tudo o que você usa no plano conta aqui.</p></section>
+    <section><h4>O que o Jarvis gastou hoje</h4><div class="gasto">${linhasGasto(u.jarvis.hoje)}</div>
+      <h4 style="margin-top:16px">Últimos 7 dias</h4><div class="gasto">${linhasGasto(u.jarvis.semana)}</div>
+      <p class="nota">Valores equivalentes ao preço da API, estimados pelo Claude Code. No plano não são cobrados à parte: entram nos limites acima. Notícias não gastam nada.</p></section>
+    <p class="nota">Atualizado às ${hhmm(new Date(u.atualizado))}.</p>`;
+}
+async function carregarUso(forcar) {
+  const b = $('#uso-atualizar'); b.classList.add('girando');
+  try { pintarUso(await api('uso' + (forcar ? '?forcar' : ''))); }
+  catch (e) { $('#uso-corpo').innerHTML = `<p class="nota">Não deu para ler o uso: ${esc(e.message)}</p>`; }
+  finally { b.classList.remove('girando'); }
+}
+$('#abrir-uso').addEventListener('click', () => alternarPainel('#painel-uso', () => carregarUso(false)));
+$('#uso-atualizar').addEventListener('click', () => carregarUso(true));
+
+/* =====================================================================
    INÍCIO
    ===================================================================== */
 pintarIcones();
 relogio(); setInterval(relogio, 30000);
 (async () => {
-  const [notas, links, email, agenda, noticias] = await Promise.allSettled([
-    carregarNotas(), api('links'), api('email'), api('agenda'), api('noticias'),
+  const [notas, links, email, agenda, noticias, cfg] = await Promise.allSettled([
+    carregarNotas(), api('links'), api('email'), api('agenda'), api('noticias'), carregarConfig(),
   ]);
+  if (cfg.status === 'fulfilled') seletorModelo.value = MODELO_PADRAO;
   if (notas.status === 'rejected') aviso('O servidor do Jarvis não respondeu. Ele está rodando?');
   if (links.status === 'fulfilled') LINKS = links.value;
   if (email.status === 'fulfilled') EMAIL = email.value;

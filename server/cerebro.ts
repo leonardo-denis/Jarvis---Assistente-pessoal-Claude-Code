@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { RAIZ, NOTAS, DADOS, lerJson, gravarJson, agoraIso, commitNotas } from './base';
 import { apagar } from './notas';
+import { registrarGasto } from './painel';
 
 export const MODELOS = ['opus', 'sonnet', 'haiku'] as const;
 export type Modelo = (typeof MODELOS)[number];
@@ -171,6 +172,7 @@ class Conversa {
   ouvinte: ((e: Evento) => void) | null = null;
   fimTurno: (() => void) | null = null;
   texto = '';
+  custoSessao = 0;
   modeloAtual: Modelo;
   timer: ReturnType<typeof setTimeout> | null = null;
   constructor(public r: Registro) { this.modeloAtual = r.modelo; }
@@ -178,6 +180,7 @@ class Conversa {
   private abrir() {
     const hoje = new Date().toLocaleString('pt-BR', { dateStyle: 'full', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
     this.fila = canal<SDKUserMessage>();
+    this.custoSessao = 0;
     this.q = query({
       prompt: this.fila as AsyncIterable<SDKUserMessage>,
       options: {
@@ -208,6 +211,7 @@ class Conversa {
         } else if (m.type === 'assistant') {
           for (const b of m.message?.content || []) if (b.type === 'tool_use') this.ouvinte?.({ tipo: 'atividade', rotulo: rotulo(b.name, b.input) });
         } else if (m.type === 'result') {
+          if (typeof m.total_cost_usd === 'number') { registrarGasto('chat', m.total_cost_usd - this.custoSessao); this.custoSessao = m.total_cost_usd; }
           if (m.session_id && m.session_id !== this.r.sessionId) { this.r.sessionId = m.session_id; registrar(this.r); }
           const final = this.texto.trim() || (typeof m.result === 'string' ? m.result : '') ||
             (m.subtype !== 'success' ? 'Não consegui terminar desta vez. Tente de novo.' : '');

@@ -32,11 +32,44 @@
         </label>
         <div class="acoes-topo">
           <button class="ico-btn" id="abrir-pasta" data-ico="folder" title="Abrir a pasta do Jarvis no Finder"></button>
-          <button class="ico-btn" data-ico="sun" title="Tema (em breve)"></button>
-          <button class="ico-btn" data-ico="gear" title="Configurações (em breve)"></button>
-          <button class="avatar glass" data-ico="user" title="Perfil (em breve)"></button>
+          <button class="ico-btn" id="abrir-config" data-ico="gear" title="Configurações"></button>
+          <button class="avatar glass" id="abrir-uso" data-ico="user" title="Uso do plano"></button>
         </div>
       </header>
+
+      <!-- Painel: configurações -->
+      <div id="painel-config" class="painel glass" hidden>
+        <div class="painel-topo"><h3>Configurações</h3><button class="fechar-p" data-ico="x" title="Fechar (Esc)"></button></div>
+        <div class="painel-corpo">
+          <section>
+            <h4>Modelo padrão do chat</h4>
+            <div class="seletor grande" id="cfg-modelo">
+              <button data-m="opus" title="O mais capaz; gasta mais do plano">Opus</button><button data-m="sonnet" title="Equilíbrio entre qualidade e gasto">Sonnet</button><button data-m="haiku" title="O mais rápido e econômico">Haiku</button>
+            </div>
+            <p class="nota">Vale para conversas novas. Dá para trocar a qualquer momento no chat.</p>
+          </section>
+          <section>
+            <label class="chave"><input type="checkbox" id="cfg-inicio"><span class="trilho"></span>Abrir o Jarvis sozinho ao entrar no Mac</label>
+            <p class="nota">Vale a partir do próximo login.</p>
+          </section>
+          <section>
+            <h4>Fontes de notícias <small>· <input id="cfg-por-tema" type="number" min="3" max="20" title="Notícias por tema"> por tema</small></h4>
+            <div id="cfg-temas"></div>
+            <form id="cfg-novo-tema" class="linha-form"><input name="tema" placeholder="Novo tema" maxlength="40" required><button class="btn-fantasma" title="Criar tema">+ tema</button></form>
+          </section>
+          <section class="acoes-painel">
+            <button class="btn-fantasma" id="cfg-reiniciar" data-ico="refresh" title="Reinicia o servidor do Jarvis">Reiniciar</button>
+            <button class="btn-fantasma" id="cfg-log" data-ico="notebook" title="Abre o log do servidor no Console">Ver log</button>
+            <button class="btn-fantasma" id="cfg-pasta" data-ico="folder" title="Abre a pasta do Jarvis no Finder">Pasta</button>
+          </section>
+        </div>
+      </div>
+
+      <!-- Painel: uso do plano -->
+      <div id="painel-uso" class="painel glass" hidden>
+        <div class="painel-topo"><h3>Uso do plano</h3><button class="atualizar" id="uso-atualizar" data-ico="refresh" title="Atualizar"></button><button class="fechar-p" data-ico="x" title="Fechar (Esc)"></button></div>
+        <div class="painel-corpo" id="uso-corpo"><p class="nota">Carregando…</p></div>
+      </div>
 
       <!-- Coluna da esquerda -->
       <section id="card-email" class="card glass">
@@ -111,6 +144,7 @@
           <button class="ico-btn" id="nova-conversa" data-ico="plus" title="Nova conversa"></button>
           <button class="ico-btn" id="ver-conversas" data-ico="history" title="Conversas anteriores"></button>
           <button class="ico-btn" id="salvar-resumo" data-ico="save" title="Salvar resumo desta conversa nas anotações"></button>
+          <button class="ico-btn" id="expandir-chat" data-ico="expand" title="Expandir o chat"></button>
         </div>
         <div id="conversas" class="conversas glass" hidden>
           <strong>Conversas</strong>

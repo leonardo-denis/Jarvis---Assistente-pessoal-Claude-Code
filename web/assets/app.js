@@ -436,6 +436,31 @@ ed.texto.addEventListener('change', (ev) => {
   ev.target.toggleAttribute('checked', ev.target.checked);
   ev.target.closest('.item')?.classList.toggle('feito', ev.target.checked); mudou();
 });
+/* checklist: Enter abre outra caixa embaixo (levando o texto depois do cursor); Enter numa caixa vazia sai da lista */
+function cursorNoInicio(el) { const r = document.createRange(); r.setStart(el, 0); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+ed.texto.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Enter' || ev.shiftKey || ev.isComposing) return;
+  const sel = getSelection(); if (!sel.rangeCount) return;
+  const item = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement).closest('.item');
+  if (!item || !ed.texto.contains(item)) return;
+  ev.preventDefault();
+  const span = item.querySelector('span') || item.appendChild(document.createElement('span'));
+  if (!span.textContent.replace(/​/g, '').trim()) {
+    const p = document.createElement('p'); p.appendChild(document.createElement('br'));
+    item.replaceWith(p); cursorNoInicio(p); mudou(); return;
+  }
+  sel.deleteFromDocument();
+  const r = sel.getRangeAt(0), resto = document.createRange();
+  if (span.contains(r.startContainer)) resto.setStart(r.startContainer, r.startOffset); else resto.setStart(span, span.childNodes.length);
+  resto.setEnd(span, span.childNodes.length);
+  const depois = resto.extractContents();
+  if (!span.textContent) span.textContent = '​';
+  const novo = document.createElement('div'); novo.className = 'item';
+  novo.innerHTML = '<input type="checkbox"><span></span>';
+  const ns = novo.querySelector('span');
+  if (depois.textContent.replace(/​/g, '')) ns.appendChild(depois); else ns.textContent = '​';
+  item.after(novo); cursorNoInicio(ns); mudou();
+});
 $('.ed-barra').addEventListener('mousedown', (ev) => ev.preventDefault());
 $('.ed-barra').addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b) return; ed.texto.focus();

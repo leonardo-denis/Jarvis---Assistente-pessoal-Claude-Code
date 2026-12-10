@@ -2,10 +2,14 @@
 
 Um assistente pessoal que roda no meu Mac e junta num só lugar o que eu uso todo dia: anotações, chat com IA, e-mail, agenda, notícias do meu mercado e os links que mais uso. O "cérebro" é o próprio Claude Code, conectado por meio do Claude Agent SDK.
 
-![Interface do Jarvis](docs/interface.png)
-<sub>Interface do Jarvis com dados de exemplo.</sub>
+![Jarvis respondendo no chat](docs/jarvis-chat.gif)
+<sub>O Jarvis de verdade, pesquisando na web e respondendo com as fontes (e-mails borrados por privacidade).</sub>
 
 ## Telas
+
+**Interface completa** <sub>(com dados de exemplo)</sub>
+
+![Interface do Jarvis](docs/interface.png)
 
 **Anotações por tópico**
 
